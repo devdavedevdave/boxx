@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"image/color"
 	"log"
 	"strconv"
@@ -17,11 +18,18 @@ import (
 // =============================================================================
 
 func NewControlPanelView(window *fyne.Window) {
-	logo := canvas.NewImageFromFile("./logo.svg")
-	logo.FillMode = canvas.ImageFillOriginal
-
 	entry := widget.NewEntry()
 	entry.SetPlaceHolder("Enter time...")
+
+	entry.Validator = func(text string) error {
+		if text == "" {
+			return nil
+		}
+		if _, err := strconv.Atoi(text); err != nil {
+			return errors.New("must be an int")
+		}
+		return nil
+	}
 
 	form := &widget.Form{
 		Items: []*widget.FormItem{
@@ -33,12 +41,10 @@ func NewControlPanelView(window *fyne.Window) {
 		},
 	}
 
-	content := container.New(layout.NewVBoxLayout(), logo, form)
+	content := container.New(layout.NewVBoxLayout(), form)
 
-	myWindow := *window
-
-	myWindow.SetContent(container.New(layout.NewVBoxLayout(), content))
-	myWindow.Resize(fyne.NewSize(400, 100))
+	(*window).SetContent(container.New(layout.NewVBoxLayout(), content))
+	(*window).Resize(fyne.NewSize(400, 400))
 }
 
 // =============================================================================
@@ -62,7 +68,7 @@ func renderSessionGrid(time int) *fyne.Container {
 	boxes := make([]fyne.CanvasObject, dimensions.amount)
 	for i := range dimensions.amount {
 		box := canvas.NewRectangle(neutralColor)
-		box.SetMinSize(fyne.NewSize(float32(dimensions.height), float32(dimensions.height)))
+		box.SetMinSize(fyne.NewSize(1, float32(dimensions.height)))
 		boxes[i] = box
 	}
 
